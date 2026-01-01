@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <description>Kafka Ingestion Flow: GenerateFlowFile → UpdateAttribute → MergeContent (Bin-Packing, 1s window) → PublishKafkaRecord. Demonstrates ordering via timestamp.</description>
+  <name>Kafka Ingestion + Ordering</name>
+  <snippet>
+    <processors>
+      <processor>
+        <id>generate-flowfile</id>
+        <name>GenerateFlowFile</name>
+        <type>org.apache.nifi.processors.standard.GenerateFlowFile</type>
+        <position>
+          <x>0</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="File Size">1 KB</property>
+          <property name="Batch Size">1</property>
+          <property name="Data Format">Text</property>
+          <property name="Unique FlowFiles">false</property>
+        </config>
+      </processor>
+      <processor>
+        <id>update-attribute</id>
+        <name>UpdateAttribute</name>
+        <type>org.apache.nifi.processors.attributes.UpdateAttribute</type>
+        <position>
+          <x>200</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="timestamp">${now():toNumber()}</property>
+        </config>
+      </processor>
+      <processor>
+        <id>merge-content</id>
+        <name>MergeContent</name>
+        <type>org.apache.nifi.processors.standard.MergeContent</type>
+        <position>
+          <x>400</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Merge Strategy">Bin-Packing Algorithm</property>
+          <property name="Merge Format">Binary Concatenation</property>
+          <property name="Minimum Number of Entries">1</property>
+          <property name="Maximum Number of Entries">10</property>
+          <property name="Minimum Group Size">0 B</property>
+          <property name="Maximum Group Size">1 MB</property>
+          <property name="Max Bin Age">1 sec</property>
+        </config>
+      </processor>
+      <processor>
+        <id>publish-kafka</id>
+        <name>PublishKafkaRecord</name>
+        <type>org.apache.nifi.processors.kafka.pubsub.PublishKafkaRecord_2_6</type>
+        <position>
+          <x>600</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Kafka Brokers">kafka:9092</property>
+          <property name="Topic Name">sensor-data</property>
+          <property name="Record Reader">JSON Reader</property>
+          <property name="Record Writer">Avro Writer</property>
+        </config>
+      </processor>
+    </processors>
+    <connections>
+      <connection>
+        <source>generate-flowfile</source>
+        <destination>update-attribute</destination>
+      </connection>
+      <connection>
+        <source>update-attribute</source>
+        <destination>merge-content</destination>
+      </connection>
+      <connection>
+        <source>merge-content</source>
+        <destination>publish-kafka</destination>
+      </connection>
+    </connections>
+  </snippet>
+</template>

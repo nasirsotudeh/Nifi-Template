@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <description>Schema Normalization Flow: Convert JSON and CSV into canonical Avro schema using ConvertRecord + UpdateRecord.</description>
+  <name>Schema Normalization</name>
+  <snippet>
+    <processors>
+      <processor>
+        <id>convert-record</id>
+        <name>ConvertRecord</name>
+        <type>org.apache.nifi.processors.standard.ConvertRecord</type>
+        <position>
+          <x>0</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Record Reader">JSON Reader</property>
+          <property name="Record Writer">Avro Writer</property>
+          <property name="Schema Access Strategy">Use 'Schema Name' Property</property>
+          <property name="Schema Name">sensor-standard-v1</property>
+          <property name="Schema Text">${avro.schema}</property>
+        </config>
+      </processor>
+      <processor>
+        <id>update-record</id>
+        <name>UpdateRecord</name>
+        <type>org.apache.nifi.processors.standard.UpdateRecord</type>
+        <position>
+          <x>200</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Record Reader">Avro Reader</property>
+          <property name="Record Writer">Avro Writer</property>
+          <property name="Replacement Value Strategy">Record Path Value</property>
+        </config>
+      </processor>
+    </processors>
+    <connections>
+      <connection>
+        <source>convert-record</source>
+        <destination>update-record</destination>
+      </connection>
+    </connections>
+  </snippet>
+</template>

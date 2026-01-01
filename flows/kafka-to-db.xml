@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <description>Kafka to Database Flow: ConsumeKafkaRecord → PutDatabaseRecord with PostgreSQL sink and idempotent insert logic.</description>
+  <name>Kafka to Database</name>
+  <snippet>
+    <processors>
+      <processor>
+        <id>consume-kafka</id>
+        <name>ConsumeKafkaRecord</name>
+        <type>org.apache.nifi.processors.kafka.pubsub.ConsumeKafkaRecord_2_6</type>
+        <position>
+          <x>0</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Kafka Brokers">kafka:9092</property>
+          <property name="Topic Names">sensor-data</property>
+          <property name="Group ID">nifi-consumer</property>
+          <property name="Record Reader">Avro Reader</property>
+        </config>
+      </processor>
+      <processor>
+        <id>put-database</id>
+        <name>PutDatabaseRecord</name>
+        <type>org.apache.nifi.processors.standard.PutDatabaseRecord</type>
+        <position>
+          <x>200</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Database Connection Pooling Service">DBCPConnectionPool</property>
+          <property name="Statement Type">INSERT</property>
+          <property name="Table Name">sensor_data</property>
+          <property name="Record Reader">Avro Reader</property>
+          <property name="Translate Field Names">true</property>
+          <property name="Unmatched Field Behavior">Ignore Unmatched Fields</property>
+          <property name="Update Keys">sensor_id,timestamp</property>
+        </config>
+      </processor>
+    </processors>
+    <connections>
+      <connection>
+        <source>consume-kafka</source>
+        <destination>put-database</destination>
+      </connection>
+    </connections>
+  </snippet>
+</template>

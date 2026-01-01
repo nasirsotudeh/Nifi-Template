@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <description>Back-pressure and Bottleneck Demo: High-rate generator → slow sink to demonstrate queue back-pressure in NiFi UI.</description>
+  <name>Back-pressure Demo</name>
+  <snippet>
+    <processors>
+      <processor>
+        <id>generate-high-rate</id>
+        <name>GenerateFlowFile</name>
+        <type>org.apache.nifi.processors.standard.GenerateFlowFile</type>
+        <position>
+          <x>0</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="File Size">1 KB</property>
+          <property name="Batch Size">100</property>
+          <property name="Data Format">Text</property>
+          <property name="Unique FlowFiles">false</property>
+          <property name="Run Schedule">0 sec</property>
+        </config>
+      </processor>
+      <processor>
+        <id>wait-slow</id>
+        <name>Wait</name>
+        <type>org.apache.nifi.processors.standard.Wait</type>
+        <position>
+          <x>200</x>
+          <y>0</y>
+        </position>
+        <config>
+          <property name="Wait Signal Count">1</property>
+          <property name="Release Signal Count">1</property>
+          <property name="Wait Mode">Wait for all signals</property>
+          <property name="Wait Timeout">10 sec</property>
+        </config>
+      </processor>
+    </processors>
+    <connections>
+      <connection>
+        <source>generate-high-rate</source>
+        <destination>wait-slow</destination>
+      </connection>
+    </connections>
+  </snippet>
+</template>
