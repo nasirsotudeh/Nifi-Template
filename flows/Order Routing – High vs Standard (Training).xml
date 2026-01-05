@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <name>Order Routing – High vs Standard (Training)</name>
+  <description>
+    Generates sample order records, extracts order_total, and routes
+    orders to HighValue or Standard queues using RouteOnAttribute.
+  </description>
+
+  <snippet>
+
+    <!-- ================= PROCESSORS ================= -->
+    <processors>
+
+      <!-- Generate sample order -->
+      <processor>
+        <id>gen-record</id>
+        <name>GenerateFlowFile</name>
+        <type>org.apache.nifi.processors.standard.GenerateFlowFile</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+      <!-- Extract order_total -->
+      <processor>
+        <id>extract-json</id>
+        <name>EvaluateJsonPath</name>
+        <type>org.apache.nifi.processors.standard.EvaluateJsonPath</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+      <!-- Route by order value -->
+      <processor>
+        <id>route-orders</id>
+        <name>RouteOnAttribute</name>
+        <type>org.apache.nifi.processors.standard.RouteOnAttribute</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+    </processors>
+
+    <!-- ================= CONNECTIONS ================= -->
+    <connections>
+
+      <connection>
+        <id>c1</id>
+        <source>
+          <id>gen-record</id>
+          <type>PROCESSOR</type>
+        </source>
+        <destination>
+          <id>extract-json</id>
+          <type>PROCESSOR</type>
+        </destination>
+        <selectedRelationships>
+          <selectedRelationship>success</selectedRelationship>
+        </selectedRelationships>
+      </connection>
+
+      <connection>
+        <id>c2</id>
+        <source>
+          <id>extract-json</id>
+          <type>PROCESSOR</type>
+        </source>
+        <destination>
+          <id>route-orders</id>
+          <type>PROCESSOR</type>
+        </destination>
+        <selectedRelationships>
+          <selectedRelationship>matched</selectedRelationship>
+        </selectedRelationships>
+      </connection>
+
+    </connections>
+
+  </snippet>
+</template>

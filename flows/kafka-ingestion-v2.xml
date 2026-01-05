@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <template>
   <description>Kafka Ingestion Flow: GenerateFlowFile → UpdateAttribute → MergeContent (Bin-Packing, 1s window) → PublishKafkaRecord. Demonstrates ordering via timestamp.</description>
-  <name>Kafka Ingestion + Ordering</name>
+  <name>Kafka Ingestion + Ordering v2</name>
   <snippet>
     <processors>
       <processor>
+        <bundle>
+        <group>org.apache.nifi</group>
+        <artifact>nifi-standard-nar</artifact>
+        <version>1.24.0</version>
+        </bundle>
         <id>generate-flowfile</id>
         <name>GenerateFlowFile</name>
         <type>org.apache.nifi.processors.standard.GenerateFlowFile</type>
@@ -13,16 +18,35 @@
           <y>0</y>
         </position>
         <config>
-          <property name="File Size">1 KB</property>
-          <property name="Batch Size">1</property>
-          <property name="Data Format">Text</property>
-          <property name="Unique FlowFiles">false</property>
+        <properties>
+            <entry>
+            <key>File Size</key>
+            <value>1 KB</value>
+            </entry>
+            <entry>
+            <key>Batch Size</key>
+            <value>1</value>
+            </entry>
+            <entry>
+            <key>Data Format</key>
+            <value>Text</value>
+            </entry>
+            <entry>
+            <key>Unique FlowFiles</key>
+            <value>false</value>
+            </entry>
+        </properties>
         </config>
       </processor>
       <processor>
         <id>update-attribute</id>
         <name>UpdateAttribute</name>
         <type>org.apache.nifi.processors.attributes.UpdateAttribute</type>
+        <bundle>
+        <group>org.apache.nifi</group>
+        <artifact>nifi-standard-nar</artifact>
+        <version>1.24.0</version>
+        </bundle>
         <position>
           <x>200</x>
           <y>0</y>
@@ -35,6 +59,11 @@
         <id>merge-content</id>
         <name>MergeContent</name>
         <type>org.apache.nifi.processors.standard.MergeContent</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
         <position>
           <x>400</x>
           <y>0</y>
@@ -53,6 +82,11 @@
         <id>publish-kafka</id>
         <name>PublishKafkaRecord</name>
         <type>org.apache.nifi.processors.kafka.pubsub.PublishKafkaRecord_2_6</type>
+        <bundle>
+        <group>org.apache.nifi</group>
+        <artifact>nifi-kafka-nar</artifact>
+        <version>1.24.0</version>
+        </bundle>
         <position>
           <x>600</x>
           <y>0</y>

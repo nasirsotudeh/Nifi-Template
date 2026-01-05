@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<template>
+  <name>Kafka Ingestion + Ordering (EDUCATIONAL)</name>
+  <description>Illustrative NiFi template showing processors, bundles, connections, and controller services.</description>
+
+  <snippet>
+
+    <!-- ================= CONTROLLER SERVICES ================= -->
+    <controllerServices>
+
+      <controllerService>
+        <id>json-reader</id>
+        <name>JSON Reader</name>
+        <type>org.apache.nifi.json.JsonTreeReader</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-record-serialization-services-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </controllerService>
+
+      <controllerService>
+        <id>avro-writer</id>
+        <name>Avro Writer</name>
+        <type>org.apache.nifi.avro.AvroRecordSetWriter</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-record-serialization-services-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </controllerService>
+
+    </controllerServices>
+
+    <!-- ================= PROCESSORS ================= -->
+    <processors>
+
+      <processor>
+        <id>proc-generate</id>
+        <name>GenerateFlowFile</name>
+        <type>org.apache.nifi.processors.standard.GenerateFlowFile</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+      <processor>
+        <id>proc-update</id>
+        <name>UpdateAttribute</name>
+        <type>org.apache.nifi.processors.attributes.UpdateAttribute</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+      <processor>
+        <id>proc-merge</id>
+        <name>MergeContent</name>
+        <type>org.apache.nifi.processors.standard.MergeContent</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-standard-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+      <processor>
+        <id>proc-kafka</id>
+        <name>PublishKafkaRecord</name>
+        <type>org.apache.nifi.processors.kafka.pubsub.PublishKafkaRecord_2_6</type>
+        <bundle>
+          <group>org.apache.nifi</group>
+          <artifact>nifi-kafka-nar</artifact>
+          <version>1.24.0</version>
+        </bundle>
+      </processor>
+
+    </processors>
+
+    <!-- ================= CONNECTIONS ================= -->
+    <connections>
+
+      <connection>
+        <id>conn-1</id>
+        <source>
+          <id>proc-generate</id>
+          <type>PROCESSOR</type>
+        </source>
+        <destination>
+          <id>proc-update</id>
+          <type>PROCESSOR</type>
+        </destination>
+        <selectedRelationships>
+          <selectedRelationship>success</selectedRelationship>
+        </selectedRelationships>
+      </connection>
+
+      <connection>
+        <id>conn-2</id>
+        <source>
+          <id>proc-update</id>
+          <type>PROCESSOR</type>
+        </source>
+        <destination>
+          <id>proc-merge</id>
+          <type>PROCESSOR</type>
+        </destination>
+        <selectedRelationships>
+          <selectedRelationship>success</selectedRelationship>
+        </selectedRelationships>
+      </connection>
+
+      <connection>
+        <id>conn-3</id>
+        <source>
+          <id>proc-merge</id>
+          <type>PROCESSOR</type>
+        </source>
+        <destination>
+          <id>proc-kafka</id>
+          <type>PROCESSOR</type>
+        </destination>
+        <selectedRelationships>
+          <selectedRelationship>merged</selectedRelationship>
+        </selectedRelationships>
+      </connection>
+
+    </connections>
+
+  </snippet>
+</template>
